@@ -105,7 +105,7 @@ test('conserva fuente y color por tema y permite tratar el color del logo', () =
   const styles = fs.readFileSync(path.join(ROOT, 'public/assets/css/titles.css'), 'utf8');
   assert.match(panelRuntime, /themeStyles/u);
   assert.match(panelRuntime, /state\.themeStyles\[state\.theme\]/u);
-  assert.match(styles, /font-family:var\(--title-font\)!important/u);
+  assert.match(styles, /font-family:\s*var\(--title-font\)\s*!important/u);
   assert.match(panel, /value="invert"/u);
   assert.match(panel, /value="colorize"/u);
   assert.match(viewerRuntime, /logo-color-matrix/u);

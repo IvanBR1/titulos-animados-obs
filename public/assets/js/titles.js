@@ -98,7 +98,7 @@
     if (state.videoEffect === 'alternate') alternateMirror = !alternateMirror;
     activeVideo.classList.add('is-active');
     applyVideoOrientation();
-    activeVideo.play().catch(() => {});
+    activeVideo.play().catch(() => { });
     prepareStandby(start);
     monitorVideoFrames();
   }
@@ -144,7 +144,7 @@
     activeVideo.classList.add('is-active');
     applyVideoOrientation();
     prepareStandby(start);
-    activeVideo.play().catch(() => {});
+    activeVideo.play().catch(() => { });
     if (!fullNativeLoop) monitorVideoFrames();
   }
   function readBackgroundAsset(type) {
@@ -186,7 +186,7 @@
       elements.backgroundVideoBuffer.src = assetUrl;
     } else {
       elements.backgroundImage.src = assetUrl;
-      await elements.backgroundImage.decode().catch(() => {});
+      await elements.backgroundImage.decode().catch(() => { });
     }
   }
   const titleQuotePairs = [
@@ -292,7 +292,7 @@
   try { apply(JSON.parse(localStorage.getItem(STORAGE_STATE) || '{}')); } catch { apply({}); }
   window.addEventListener('storage', event => {
     if (event.key !== STORAGE_COMMAND || !event.newValue) return;
-    try { receive(JSON.parse(event.newValue)); } catch {}
+    try { receive(JSON.parse(event.newValue)); } catch { }
   });
   channel?.addEventListener('message', event => receive(event.data));
   window.addEventListener('beforeunload', clearAssetUrl);

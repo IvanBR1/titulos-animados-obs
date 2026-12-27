@@ -80,11 +80,11 @@
   ];
 
   function persist() {
-    try { localStorage.setItem(STORAGE_STATE, JSON.stringify(state)); } catch {}
+    try { localStorage.setItem(STORAGE_STATE, JSON.stringify(state)); } catch { }
   }
   function send(action = 'update') {
     const command = { action, state, sentAt: Date.now() };
-    try { localStorage.setItem(STORAGE_COMMAND, JSON.stringify(command)); } catch {}
+    try { localStorage.setItem(STORAGE_COMMAND, JSON.stringify(command)); } catch { }
     channel?.postMessage(command);
   }
   function commit(action = 'update') {
@@ -223,7 +223,7 @@
         transaction.onerror = () => reject(transaction.error);
       });
       db.close();
-    } catch {}
+    } catch { }
     commit();
     updateBackgroundUI();
   }
@@ -280,7 +280,7 @@
   }));
   function receiveBackground(file) {
     const valid = state.backgroundType === 'video' ? file.type.startsWith('video/') : file.type.startsWith('image/');
-    if (valid) saveBackground(file).catch(() => {});
+    if (valid) saveBackground(file).catch(() => { });
   }
   $('background-input').addEventListener('change', event => {
     if (event.target.files[0]) receiveBackground(event.target.files[0]);
