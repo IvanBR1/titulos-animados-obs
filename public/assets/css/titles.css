@@ -8,7 +8,6 @@
     --card-padding: 48px;
     --logo-width: 360px;
     --logo-height: 220px;
-    --shade: .45;
     --duration: 700ms;
     --align: left
 }
@@ -35,15 +34,10 @@ body {
     font-family: var(--title-font)
 }
 
-.scene-background,
-.scene-shade {
+.scene-background {
     position: absolute;
     inset: 0;
     opacity: 0
-}
-
-.scene-shade {
-    background: rgba(0, 0, 0, var(--shade))
 }
 
 .title-card {
@@ -603,8 +597,10 @@ body {
 /* El fondo forma parte de la escena: aparece y desaparece junto con el título. */
 .scene-background {
     overflow: hidden;
-    background: var(--background-color, #101722);
     transform: none
+}
+[data-background-type=color] .scene-background {
+    background: var(--background-color, #101722)
 }
 
 .scene-background img,
@@ -612,17 +608,19 @@ body {
     display: none;
     width: 100%;
     height: 100%;
-    object-position: var(--background-position, center center)
+    object-position: center;
+    filter: brightness(var(--media-brightness, 1))
 }
 
-[data-background-type=image] .scene-background img,
+[data-background-type=image] .scene-background img[src],
 [data-background-type=video] .scene-background video {
     display: block
 }
 
 [data-background-fit=cover] .scene-background img,
 [data-background-fit=cover] .scene-background video {
-    object-fit: cover
+    object-fit: cover;
+    object-position: var(--background-position, center center)
 }
 
 [data-background-fit=contain] .scene-background img,
@@ -649,13 +647,14 @@ body {
     transform: scaleX(-1)
 }
 
-.title-stage.has-visible-background .scene-background,
-.title-stage.has-visible-background .scene-shade {
-    opacity: 1
+.title-stage.has-visible-background .scene-background {
+    opacity: var(--background-opacity, 1)
 }
 
-.animate-background.has-visible-background .scene-background img {
-    animation: background-drift 18s ease-in-out infinite alternate
+@media (prefers-reduced-motion: no-preference) {
+    .animate-background.has-visible-background[data-background-type=image] .scene-background img[src] {
+        animation: background-drift 18s ease-in-out infinite alternate
+    }
 }
 
 @keyframes background-drift {

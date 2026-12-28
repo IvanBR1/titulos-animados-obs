@@ -483,33 +483,8 @@ textarea:focus {
     background: radial-gradient(circle, #d8aa58, #080608 65%)
 }
 
-.settings-scrim {
-    position: fixed;
-    z-index: 20;
-    inset: 0;
-    background: #040609a3;
-    backdrop-filter: blur(2px)
-}
 
-.settings-drawer {
-    position: fixed;
-    z-index: 21;
-    top: 0;
-    right: 0;
-    width: min(390px, 94vw);
-    height: 100vh;
-    overflow: auto;
-    padding: 16px;
-    border-left: 1px solid var(--border);
-    background: #171a1f;
-    box-shadow: -22px 0 55px #0007;
-    transform: translateX(105%);
-    transition: .22s
-}
 
-.settings-drawer.open {
-    transform: none
-}
 
 .settings-header {
     display: flex;
@@ -615,9 +590,6 @@ input[type=range] {
 
 
 /* Controles de personalización */
-.settings-drawer {
-    width: min(390px, 94vw)
-}
 
 .settings-drawer .theme-list {
     grid-template-columns: repeat(2, 1fr)
@@ -641,6 +613,10 @@ input[type=range] {
     align-items: end;
     gap: 7px
 }
+select, .ruler-button {
+    height: var(--select-height);
+    min-height: var(--select-height);
+}
 
 .anchor-wrap {
     position: relative
@@ -649,8 +625,8 @@ input[type=range] {
 .ruler-button {
     display: grid;
     place-items: center;
-    width: 35px;
-    height: 35px;
+    width: var(--select-height);
+    padding: 0;
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--surface-2);
@@ -667,7 +643,7 @@ input[type=range] {
     position: absolute;
     z-index: 5;
     right: 0;
-    bottom: 43px;
+    bottom: calc(100% + 8px);
     width: 145px;
     padding: 9px;
     border: 1px solid var(--border);
@@ -1003,10 +979,6 @@ body[data-panel-appearance="compact"] .btn {
     padding-bottom: 5px;
 }
 
-body[data-panel-appearance="compact"] .settings-drawer {
-    width: min(350px, 94vw);
-    padding: 10px;
-}
 
 body[data-panel-appearance="compact"] .settings-body section,
 body[data-panel-appearance="compact"] .settings-section {
@@ -1033,9 +1005,6 @@ body[data-panel-appearance="minimal"] .status-dot {
 }
 
 body[data-panel-appearance="minimal"] .main-container,
-body[data-panel-appearance="minimal"] .settings-drawer {
-    font-size: 10px;
-}
 
 body[data-panel-appearance="minimal"] .main-container h1,
 body[data-panel-appearance="minimal"] .main-container h2,
@@ -1103,12 +1072,6 @@ body[data-panel-appearance="minimal"] .preview-panel {
     box-shadow: none;
 }
 
-body[data-panel-appearance="minimal"] .settings-drawer {
-    width: min(310px, 94vw);
-    padding: 6px;
-    border-radius: 0;
-    box-shadow: none;
-}
 
 body[data-panel-appearance="minimal"] .panel-heading {
     margin-bottom: 4px;
@@ -1371,3 +1334,13 @@ body[data-panel-appearance="minimal"] .settings-drawer .theme-card {
     border-color: var(--blue);
     color: var(--blue)
 }
+
+:root { --select-height: 34px; --select-label-gap: 5px; }
+body[data-panel-appearance="compact"] { --select-height: 29px; --select-label-gap: 4px; }
+body[data-panel-appearance="minimal"] { --select-height: 25px; --select-label-gap: 3px; }
+.select-field { display: grid; min-width: 0; gap: var(--select-label-gap); align-content: end; }
+.select-field > label { margin: 0; min-height: 0; }
+.select-field > select { display: block; }
+.ruler-button[hidden] { display: none; }
+#background-color-fields, #background-media-fields { display: grid; gap: 7px; }
+#background-color-fields[hidden], #background-media-fields[hidden] { display: none; }

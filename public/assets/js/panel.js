@@ -20,6 +20,7 @@
     title: 'Bienvenidos', subtitle: 'Gracias por acompañarnos', eyebrow: 'EN VIVO',
     titleQuotes: true,
     theme: 'broadcast', visible: false, backgroundType: 'color', backgroundColor: '#101722',
+    colorOpacity: 100, mediaOpacity: 100,
     backgroundFit: 'cover', backgroundPosition: 'center center', imageFileName: '', videoFileName: '',
     imageAssetVersion: 0, videoAssetVersion: 0, imageAnimation: false,
     videoEffect: 'loop', videoStart: 0, videoEnd: 100,
@@ -60,6 +61,7 @@
     eyebrowSize: $('eyebrow-size'),
     maxWidth: $('max-width'), padding: $('padding'), backgroundType: $('background-type'),
     backgroundColor: $('background-color'), backgroundFit: $('background-fit'),
+    colorOpacity: $('color-opacity'), mediaOpacity: $('media-opacity'),
     imageAnimation: $('image-animation'), videoEffect: $('video-effect'),
     videoStart: $('video-start'), videoEnd: $('video-end'),
     overlayOpacity: $('overlay-opacity'), logoFilter: $('logo-filter'), logoColor: $('logo-color'),
@@ -70,6 +72,7 @@
     fontSize: ['font-size-value', ' px'], maxWidth: ['max-width-value', ' px'],
     eyebrowSize: ['eyebrow-size-value', ' px'],
     padding: ['padding-value', ' px'], overlayOpacity: ['overlay-opacity-value', '%'],
+    colorOpacity: ['color-opacity-value', '%'], mediaOpacity: ['media-opacity-value', '%'],
     logoWidth: ['logo-width-value', ' px'], logoHeight: ['logo-height-value', ' px'],
     duration: ['duration-value', ' ms']
   };
@@ -78,6 +81,8 @@
     ['left center', '←'], ['center center', '•'], ['right center', '→'],
     ['left bottom', '↙'], ['center bottom', '↓'], ['right bottom', '↘']
   ];
+  const backgroundControls = new Set(['backgroundType', 'backgroundColor', 'colorOpacity', 'mediaOpacity',
+    'backgroundFit', 'imageAnimation', 'overlayOpacity', 'videoEffect', 'videoStart', 'videoEnd']);
 
   function persist() {
     try { localStorage.setItem(STORAGE_STATE, JSON.stringify(state)); } catch { }
@@ -121,8 +126,8 @@
     $('video-options').setAttribute('aria-hidden', String(!videoVisible));
     $('video-options').inert = !videoVisible;
     $('video-options').querySelectorAll('select,input').forEach(control => { control.disabled = !videoVisible; });
-    $('anchor-button').hidden = state.backgroundFit !== 'cover';
-    if (state.backgroundFit !== 'cover') toggleAnchor(false);
+    $('anchor-button').hidden = !media || state.backgroundFit !== 'cover';
+    if ($('anchor-button').hidden) toggleAnchor(false);
     document.querySelectorAll('.anchor-grid button').forEach(button => {
       button.classList.toggle('selected', button.dataset.position === state.backgroundPosition);
     });
@@ -156,7 +161,7 @@
     updateOutputs();
     updateBackgroundUI();
     updateLogoUI();
-    commit();
+    commit(backgroundControls.has(key) ? 'background' : 'update');
   }
   function openAssetDatabase() {
     return new Promise((resolve, reject) => {
@@ -179,7 +184,7 @@
     state[`${assetType}FileName`] = file.name;
     state[`${assetType}AssetVersion`] = Date.now();
     state.backgroundLegacyUrl = '';
-    commit();
+    commit('background');
     updateBackgroundUI();
   }
   function readImage(file, key) {
@@ -198,12 +203,6 @@
   function scalePreview() {
     const frame = document.querySelector('.preview-frame');
     $('preview').style.transform = `scale(${frame.clientWidth / 1920})`;
-  }
-  function toggleSettings(open) {
-    $('settings-drawer').classList.toggle('open', open);
-    $('settings-drawer').setAttribute('aria-hidden', String(!open));
-    $('settings-button').setAttribute('aria-expanded', String(open));
-    $('settings-scrim').hidden = !open;
   }
   function toggleAnchor(open) {
     $('anchor-popover').hidden = !open;
@@ -224,7 +223,7 @@
       });
       db.close();
     } catch { }
-    commit();
+    commit('background');
     updateBackgroundUI();
   }
   function clearLogo() {
@@ -262,7 +261,8 @@
       state.backgroundPosition = position;
       updateBackgroundUI();
       toggleAnchor(false);
-      commit();
+      $('anchor-button').focus();
+      commit('background');
     });
     document.querySelector('.anchor-grid').append(button);
   });
@@ -314,9 +314,6 @@
     sync();
     commit();
   });
-  $('settings-button').addEventListener('click', () => toggleSettings(true));
-  $('settings-close').addEventListener('click', () => toggleSettings(false));
-  $('settings-scrim').addEventListener('click', () => toggleSettings(false));
   $('title-quotes').addEventListener('click', () => {
     state.titleQuotes = state.titleQuotes === false;
     $('title-quotes').setAttribute('aria-pressed', String(state.titleQuotes));
@@ -329,7 +326,6 @@
   });
   window.addEventListener('resize', scalePreview);
   $('preview').addEventListener('load', () => { scalePreview(); send('update'); });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') { toggleSettings(false); toggleAnchor(false); } });
   $('obs-url').textContent = `${location.origin}/visualizador/`;
   sync();
   persist();

@@ -18,6 +18,7 @@
   const defaults = {
     title: 'Bienvenidos', subtitle: 'Gracias por acompañarnos', eyebrow: 'EN VIVO',
     theme: 'broadcast', visible: false, backgroundType: 'color', backgroundColor: '#101722',
+    colorOpacity: 100, mediaOpacity: 100,
     backgroundFit: 'cover', backgroundPosition: 'center center', imageFileName: '', videoFileName: '',
     imageAssetVersion: 0, videoAssetVersion: 0, backgroundLegacyUrl: '', imageAnimation: false,
     videoEffect: 'loop', videoStart: 0, videoEnd: 100, logoUrl: '',
@@ -53,6 +54,8 @@
       maxWidth: clamp(next.maxWidth, 420, 1600, 1120),
       padding: clamp(next.padding, 16, 100, 48),
       overlayOpacity: clamp(next.overlayOpacity, 0, 90, 45),
+      colorOpacity: clamp(next.colorOpacity, 0, 100, 100),
+      mediaOpacity: clamp(next.mediaOpacity, 0, 100, 100),
       logoWidth: clamp(next.logoWidth, 80, 700, 360),
       logoHeight: clamp(next.logoHeight, 60, 450, 220),
       videoStart: clamp(next.videoStart, 0, 99, 0),
@@ -176,6 +179,7 @@
     if (assetVersion === requestedVersion) return;
     assetVersion = requestedVersion;
     clearAssetUrl();
+    if (state.backgroundType === 'color') return;
     const blob = await readBackgroundAsset(state.backgroundType);
     if (assetVersion !== requestedVersion) return;
     if (blob) assetUrl = URL.createObjectURL(blob);
@@ -238,7 +242,8 @@
     stage.style.setProperty('--card-padding', `${state.padding}px`);
     stage.style.setProperty('--logo-width', `${state.logoWidth}px`);
     stage.style.setProperty('--logo-height', `${state.logoHeight}px`);
-    stage.style.setProperty('--shade', state.overlayOpacity / 100);
+    stage.style.setProperty('--media-brightness', 1 - state.overlayOpacity / 100);
+    stage.style.setProperty('--background-opacity', (state.backgroundType === 'color' ? state.colorOpacity : state.mediaOpacity) / 100);
     stage.style.setProperty('--duration', `${state.duration}ms`);
     stage.style.setProperty('--background-color', state.backgroundColor);
     stage.style.setProperty('--background-position', state.backgroundPosition);
@@ -287,6 +292,7 @@
     if (!message) return;
     if (message.action === 'hide') apply({ ...(message.state || {}), visible: false });
     else if (message.action === 'show') apply({ ...(message.state || {}), visible: true }, true);
+    else if (message.action === 'background') apply(message.state || {});
     else if (message.action === 'update') apply(message.state || {}, true);
   }
   try { apply(JSON.parse(localStorage.getItem(STORAGE_STATE) || '{}')); } catch { apply({}); }
